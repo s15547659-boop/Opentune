@@ -161,8 +161,8 @@ internal val SETTINGS_CATEGORIES = listOf(
     SettingsCategory(
         "about", "About", "Source code, community, help and privacy", AppIcons.Info,
         listOf(
-            "Developers" to listOf("justshivv", "aerluc"),
-            "Community" to listOf("NepTune community", "Contributors", "Source code", "Star on GitHub", "Support NepTune"),
+            "Developers" to listOf("Shan", "Contact"),
+            "Community" to listOf("Sonix community", "Source code", "Star on GitHub", "Support Sonix"),
             "Help" to listOf("Show the welcome again", "Export diagnostics"),
             "Privacy" to listOf("Count this phone in usage numbers"),
         ),

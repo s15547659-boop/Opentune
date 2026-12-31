@@ -67,12 +67,12 @@ internal object CommunityLinks {
         false
     }
 
-    /** "github.com/justshivv/Opentune" from the link: what to type where nothing opens it. */
+    /** "github.com/s15547659-boop/Opentune" from the link: what to type where nothing opens it. */
     fun shown(url: String): String = url.substringAfter("://").removePrefix("www.").trimEnd('/')
 }
 
 /**
- * The last step: an invitation to star OpenTune on GitHub and to join its Discord.
+ * The last step: an invitation to star Sonix on GitHub and to join its Discord.
  * Each only opens the link; nothing is done on anyone's account, and both are optional.
  */
 @Composable
@@ -83,14 +83,14 @@ internal fun CommunityStep(reduceMotion: Boolean) {
         Column(Modifier.widthIn(max = 600.dp).fillMaxWidth()) {
             StepTitle(
                 "Made together",
-                "NepTune is free and open source, and it grows with the people who listen on it. Both of these are optional.",
+                "Sonix is free and open source, and it grows with the people who listen on it. Both of these are optional.",
             )
             Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 CommunityCard(
                     logo = githubLogo,
                     accent = MaterialTheme.colorScheme.onSurface,
                     onAccent = MaterialTheme.colorScheme.surface,
-                    title = "Star NepTune on GitHub",
+                    title = "Star Sonix on GitHub",
                     line = "A star helps more listeners find the app. It opens GitHub, where you can star it if you like.",
                     url = { CommunityLinks.github },
                     reduceMotion = reduceMotion,
