@@ -37,8 +37,8 @@ import com.opentune.ui.theme.AppIcons
 /** Ways to back the project: a star on GitHub, or money over UPI. */
 object Support {
     const val REPO: String = "https://github.com/s15547659-boop/Opentune"
-    // Configurable recipient/UPI handle for Shan — replace with a bank UPI ID (e.g. name@bank) if needed.
-    const val UPI_ID = "shanmusic816@gmail.com"
+    // Shan's UPI ID for receiving voluntary support payments.
+    const val UPI_ID = "shanmusic816@okhdfcbank"
     private const val PAYEE = "Sonix"
     private const val NOTE = "Support Sonix"
     /** Suggested amounts, in rupees. */
