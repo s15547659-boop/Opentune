@@ -2407,7 +2407,6 @@ private fun settingsSections(
                     )
                 },
                 Entry("Sonix community", "github discord community addons developer") { CommunityBanner() },
-                , 
                 Entry("Support Sonix", "donate upi pay money tip support developer") {
                     NavRow("Support Sonix", { supportDialog = true }, summary = "A small thank-you helps keep Sonix going", icon = ImageVector.vectorResource(AppIcons.Favorite))
                 },
