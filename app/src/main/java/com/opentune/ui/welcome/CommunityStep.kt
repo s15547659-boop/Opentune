@@ -42,22 +42,27 @@ import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import com.opentune.ui.components.Support
 import com.opentune.ui.components.glass
-import com.opentune.ui.settings.DISCORD_BLURPLE
-import com.opentune.ui.settings.discordLogo
+import com.opentune.ui.settings.SONIX_VIOLET
+import com.opentune.ui.settings.mailLogo
 import com.opentune.ui.settings.githubLogo
 import com.opentune.ui.theme.AppIcons
 import com.opentune.ui.theme.Icon
 import com.opentune.ui.theme.Text
 
-/** The project's two front doors, as the remote config names them when they're opened. */
+/** The project's two front doors: GitHub source and developer email. */
 internal object CommunityLinks {
-    /** OpenTune on GitHub, read when opened so a link changed from the dashboard is followed. */
+    /** Sonix on GitHub. */
     val github: String get() = Support.REPO
-    val discord: String get() = Support.DISCORD
+    val mail: String get() = com.opentune.data.SonixUpdate.MAILTO_URL
 
-    fun intent(url: String): Intent = Intent(Intent.ACTION_VIEW, url.toUri()).addCategory(Intent.CATEGORY_BROWSABLE)
+    fun intent(url: String): Intent = Intent(
+        if (url.startsWith("mailto:")) Intent.ACTION_SENDTO else Intent.ACTION_VIEW,
+        url.toUri(),
+    ).apply {
+        if (!url.startsWith("mailto:")) addCategory(Intent.CATEGORY_BROWSABLE)
+    }
 
-    /** Opens [url] in the browser, or Discord's app for its invites; false when nothing here can. */
+    /** Opens [url] in the browser or email app; false when nothing here can. */
     fun open(context: Context, url: String): Boolean = try {
         context.startActivity(intent(url))
         true
@@ -68,11 +73,13 @@ internal object CommunityLinks {
     }
 
     /** "github.com/s15547659-boop/Opentune" from the link: what to type where nothing opens it. */
-    fun shown(url: String): String = url.substringAfter("://").removePrefix("www.").trimEnd('/')
+    fun shown(url: String): String =
+        if (url.startsWith("mailto:")) url.removePrefix("mailto:")
+        else url.substringAfter("://").removePrefix("www.").trimEnd('/')
 }
 
 /**
- * The last step: an invitation to star Sonix on GitHub and to join its Discord.
+ * The last step: an invitation to star Sonix on GitHub or mail the developer.
  * Each only opens the link; nothing is done on anyone's account, and both are optional.
  */
 @Composable
@@ -97,12 +104,12 @@ internal fun CommunityStep(reduceMotion: Boolean) {
                     context = context,
                 )
                 CommunityCard(
-                    logo = discordLogo,
-                    accent = DISCORD_BLURPLE,
+                    logo = mailLogo,
+                    accent = SONIX_VIOLET,
                     onAccent = Color.White,
-                    title = "Join the Discord",
-                    line = "Talk to other listeners, report bugs and hear about new features first.",
-                    url = { CommunityLinks.discord },
+                    title = "Mail the developer",
+                    line = "Send feedback, report bugs or share ideas directly with Shan.",
+                    url = { CommunityLinks.mail },
                     reduceMotion = reduceMotion,
                     context = context,
                 )

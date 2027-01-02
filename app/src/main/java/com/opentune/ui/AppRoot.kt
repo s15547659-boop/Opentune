@@ -210,10 +210,8 @@ fun AppRoot(vm: PlayerViewModel) {
             // never compete with the first frames and the entry motion.
             kotlinx.coroutines.delay(3_000)
             while (true) {
-                if (com.opentune.data.settings.AppSettings.ui.value.checkForUpdates && update == null) {
-                    update = com.opentune.data.UpdateCheck.checkIfDue(appContext)
-                }
-                com.opentune.data.config.RemoteConfig.refresh()
+                com.opentune.data.SonixUpdate.checkIfDue(appContext)
+                com.opentune.data.SonixNotices.checkFallback(appContext)
                 com.opentune.data.addons.AddonRefresh.refresh()
                 kotlinx.coroutines.delay(5 * 60 * 1000L)
             }

@@ -2,4 +2,6 @@
 <!-- The picture made for sharing a song, kept in the cache until the next share. -->
 <paths>
     <cache-path name="shared" path="shared/" />
+    <cache-path name="sonix_updates" path="updates/" />
+    <external-files-path name="sonix_downloads" path="Download/" />
 </paths>

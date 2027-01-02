@@ -178,6 +178,8 @@ fun SettingsScreen(
     val signedIn by AccountStore.signedIn.collectAsState()
     val account by AccountStore.account.collectAsState()
     val updatePending = com.opentune.ui.components.updatePending()
+    val sonixUpdate by com.opentune.data.SonixUpdate.latest.collectAsState()
+    val dismissedFromHome by com.opentune.data.SonixUpdate.dismissedFromHome.collectAsState()
     val sections = settingsSections(onOpenEqualizer, onOpenReplay, onOpenWrapped, onSignIn, onOpenDownloads, onOpenSpotify, onOpenDevices, onOpenDiscord, onOpenConnect, onOpenTelegram, onOpenAmazonImport = { amazonImportHelp = true })
     val placed = remember(sections) { place(sections) }
     var sourcesOpen by rememberSaveable { mutableStateOf(false) }
@@ -297,6 +299,15 @@ fun SettingsScreen(
                         ),
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
                     )
+                }
+                val persistedUpdate = sonixUpdate?.takeIf { dismissedFromHome || it.mandatory }
+                if (persistedUpdate != null) {
+                    item(key = "sonix-update-settings:${persistedUpdate.versionCode}") {
+                        com.opentune.ui.components.SonixUpdateCard(
+                            release = persistedUpdate,
+                            showLater = false,
+                        )
+                    }
                 }
                 if (q.isNotEmpty()) {
                     val hits = placed.filter {
@@ -2375,27 +2386,31 @@ private fun settingsSections(
                 Entry("Show the welcome again", "welcome onboarding first run start intro pick artists setup") {
                     NavRow("Show the welcome again", { com.opentune.data.Welcome.showAgain() }, summary = "Pick artists, choose a look and sign in, as on the first start", icon = ImageVector.vectorResource(AppIcons.WavingHand))
                 },
-                Entry("Check for updates", "new version release download github") {
+                Entry("Check for updates", "new version release download github firebase") {
+                    val sonixLatest by com.opentune.data.SonixUpdate.latest.collectAsState()
                     NavRow("Check for updates", {
-                        // A release already found opens at once; Update still looks for a newer one first.
-                        pendingUpdate?.let { update = it; return@NavRow }
                         checkingUpdates = true
                         scope.launch {
                             try {
-                                when (val r = UpdateCheck.checkNow(context)) {
-                                    is UpdateCheck.Result.Newer -> update = r.release
-                                    UpdateCheck.Result.UpToDate -> message = com.opentune.i18n.Tr.f("You have the latest version ({0}).", BuildConfig.VERSION_NAME)
-                                    UpdateCheck.Result.NoReleases -> message = "No releases are published yet. Builds are on the GitHub branch for now."
-                                    is UpdateCheck.Result.Failed -> message = com.opentune.i18n.Tr.f("Couldn't check: {0}", r.reason)
+                                when (val r = com.opentune.data.SonixUpdate.checkNow(context)) {
+                                    is com.opentune.data.SonixUpdate.CheckResult.Available -> {
+                                        message = "Update available: Sonix ${r.release.versionName}"
+                                    }
+                                    com.opentune.data.SonixUpdate.CheckResult.UpToDate -> {
+                                        message = com.opentune.i18n.Tr.f("You have the latest version ({0}).", BuildConfig.VERSION_NAME)
+                                    }
+                                    is com.opentune.data.SonixUpdate.CheckResult.Failed -> {
+                                        message = com.opentune.i18n.Tr.f("Couldn't check: {0}", r.reason)
+                                    }
                                 }
                             } finally {
                                 checkingUpdates = false
                             }
                         }
-                    }, summary = pendingUpdate?.let { com.opentune.i18n.Tr.f("Sonix {0} is ready to install. You have {1}.", it.version, BuildConfig.VERSION_NAME) } ?: com.opentune.i18n.Tr.f("Current version: {0}", BuildConfig.VERSION_NAME), icon = ImageVector.vectorResource(AppIcons.Update), dot = pendingUpdate != null, busy = checkingUpdates)
+                    }, summary = sonixLatest?.let { "Update Available · ${it.versionName} (tap to check again)" } ?: com.opentune.i18n.Tr.f("Current version: {0}", BuildConfig.VERSION_NAME), icon = ImageVector.vectorResource(AppIcons.Update), dot = sonixLatest != null || pendingUpdate != null, busy = checkingUpdates)
                 },
                 Entry("Check for updates automatically", "update new version release auto") {
-                    ToggleRow("Check for updates automatically", ui.checkForUpdates, { v -> AppSettings.updateUi { it.copy(checkForUpdates = v) }; com.opentune.data.UpdateCheck.schedule(context) }, summary = "Checks GitHub for new versions and offers updates", icon = ImageVector.vectorResource(AppIcons.Autorenew))
+                    ToggleRow("Check for updates automatically", ui.checkForUpdates, { v -> AppSettings.updateUi { it.copy(checkForUpdates = v) }; com.opentune.data.UpdateCheck.schedule(context) }, summary = "Checks Firebase, sonixapp.web.app and GitHub for new versions", icon = ImageVector.vectorResource(AppIcons.Autorenew))
                 },
                 Entry("Count this phone in usage numbers", "anonymous usage statistics analytics counter privacy telemetry") {
                     ToggleRow(
@@ -2406,7 +2421,7 @@ private fun settingsSections(
                         icon = ImageVector.vectorResource(AppIcons.Info),
                     )
                 },
-                Entry("Sonix community", "github discord community addons developer") { CommunityBanner() },
+                Entry("Sonix community", "mail email developer support shan contact") { CommunityBanner() },
                 Entry("Support Sonix", "donate upi pay money tip support developer") {
                     NavRow("Support Sonix", { supportDialog = true }, summary = "A small thank-you helps keep Sonix going", icon = ImageVector.vectorResource(AppIcons.Favorite))
                 },

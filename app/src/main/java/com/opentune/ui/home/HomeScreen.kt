@@ -117,6 +117,9 @@ fun HomeScreen(
     onOpenSpeedDial: () -> Unit = {},
 ) {
     val platform = "android"
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val sonixUpdate by com.opentune.data.SonixUpdate.latest.collectAsState()
+    val dismissedFromHome by com.opentune.data.SonixUpdate.dismissedFromHome.collectAsState()
     val runtime by com.opentune.data.config.RemoteConfig.state.collectAsState()
     val closedBanners by com.opentune.data.config.HomeDismissals.banners.collectAsState()
     val festival = rememberFestivalPrompt()
@@ -143,8 +146,10 @@ fun HomeScreen(
     }
     val refreshHome: () -> Unit = {
         reloadHome(true)
-        // A pull also asks the dashboard again, so a banner just published shows at once.
-        pickScope.launch { com.opentune.data.config.RemoteConfig.refresh(force = true) }
+        pickScope.launch {
+            com.opentune.data.SonixUpdate.checkNow(context)
+            com.opentune.data.SonixNotices.checkFallback(context)
+        }
     }
     val moreAll by MusicRepository.homeMore.collectAsState()
     val library by AppSettings.library.collectAsState()
@@ -447,9 +452,16 @@ fun HomeScreen(
             // One card at a time above the music, so it starts on the first screen: the festival
             // corner first, then the dashboard's banners (Discord's last), once the corner is known empty.
             item(key = "festival") { FestivalCard(festival) }
-            val banner = if (festival.showing || !festival.loaded) null
-                else homeBanner(runtime.banners.filter { platform in it.platforms && it.id !in closedBanners }, runtime.discord)
-            if (banner != null) item(key = "remote-banner:${banner.id}") { RemoteBannerCard(banner) }
+            val pendingHomeUpdate = sonixUpdate?.takeIf { !dismissedFromHome || it.mandatory }
+            if (pendingHomeUpdate != null) {
+                item(key = "sonix-update:${pendingHomeUpdate.versionCode}") {
+                    com.opentune.ui.components.SonixUpdateCard(
+                        release = pendingHomeUpdate,
+                        showLater = !pendingHomeUpdate.mandatory,
+                        onLater = { com.opentune.data.SonixUpdate.dismissFromHome(context, pendingHomeUpdate.versionCode) },
+                    )
+                }
+            }
             // Home's top stays put: Speed dial, the daylist, Quick picks. Under it, the rows made
             // for you and YouTube Music's shelves in an order of their own (see HomeLayout).
             if ("speed-dial" in on && ui.speedDial && speedDial.size >= SPEED_DIAL_MIN) item(key = "speed-dial") {

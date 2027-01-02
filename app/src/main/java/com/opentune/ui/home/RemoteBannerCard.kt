@@ -19,34 +19,18 @@ import androidx.compose.ui.res.vectorResource
 import com.opentune.ui.theme.AppIcons
 
 /**
- * The one banner Home shows of those not closed: the first in the dashboard's order, but an
- * invitation to Discord only once nothing else is waiting, since the welcome pages already
- * offered it.
+ * Upstream OpenTune/Neptune remote banners are disabled in Sonix V2.
  */
-internal fun homeBanner(banners: List<RemoteBanner>, discord: String): RemoteBanner? =
-    banners.firstOrNull { !isDiscord(it.url, discord) } ?: banners.firstOrNull()
+internal fun homeBanner(banners: List<RemoteBanner>, discord: String): RemoteBanner? = null
 
 internal fun isDiscord(url: String, discord: String): Boolean {
-    if (url == discord) return true
+    if (url.isBlank()) return false
+    if (discord.isNotBlank() && url == discord) return true
     val host = runCatching { java.net.URI(url).host }.getOrNull()?.lowercase()?.removePrefix("www.") ?: return false
     return host == "discord.gg" || host == "discord.com" || host.endsWith(".discord.com")
 }
 
 @Composable
 internal fun RemoteBannerCard(banner: RemoteBanner) {
-    val links = LocalUriHandler.current
-    // Same width and corners as the festival card, which can sit in this place instead.
-    Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), shape = AppShapes.large) {
-        Column(Modifier.padding(start = 20.dp, end = 8.dp, top = 8.dp, bottom = 20.dp)) {
-            androidx.compose.foundation.layout.Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                Text(banner.title, Modifier.weight(1f).padding(top = 12.dp), style = MaterialTheme.typography.titleLarge)
-                // Closed for good; a new banner shows again.
-                androidx.compose.material3.IconButton(onClick = { com.opentune.data.config.HomeDismissals.dismissBanner(banner.id) }) {
-                    com.opentune.ui.theme.Icon(ImageVector.vectorResource(AppIcons.Close), "Dismiss")
-                }
-            }
-            if (banner.body.isNotBlank()) Text(banner.body, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(vertical = 8.dp))
-            Button(onClick = { runCatching { links.openUri(banner.url) } }, modifier = Modifier.padding(end = 12.dp)) { Text(banner.action) }
-        }
-    }
+    // Removed in Sonix V2.
 }

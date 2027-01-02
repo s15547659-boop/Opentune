@@ -62,12 +62,11 @@ object Support {
         }
     }
 
-    val DISCORD: String get() = com.opentune.data.config.RemoteConfig.current.discord
+    const val DISCORD: String = ""
 
     /**
-     * The two monthly invitations: a GitHub star after five days of use, and the
-     * Discord after ten. Each comes at most once every 30 days, and never within
-     * two weeks of the other, so they take turns rather than arriving together.
+     * Monthly invitation to star Sonix on GitHub after five days of use.
+     * Discord invitations are removed in Sonix V2.
      */
     enum class Invite(internal val daysBefore: Int, internal val askedKey: String, internal val doneKey: String) {
         STAR(5, "askedAt", "done"),
@@ -84,16 +83,12 @@ object Support {
         p.edit { putLong("lastDay", day); putInt("days", p.getInt("days", 0) + 1) }
     }
 
-    /** The invitation that's due now, if any; the star first when both are. */
+    /** The invitation that's due now, if any (GitHub star only). */
     fun due(context: Context, now: Long = System.currentTimeMillis()): Invite? {
-        if (!com.opentune.data.config.RemoteConfig.current.communityPrompts) return null
         val p = prefs(context)
-        val other = Invite.entries.maxOf { p.getLong(it.askedKey, 0) }
-        return Invite.entries.firstOrNull { invite ->
-            val asked = p.getLong(invite.askedKey, 0)
-            shouldAsk(p.getBoolean(invite.doneKey, false), p.getInt("days", 0), asked, now, invite.daysBefore) &&
-                (other == asked || now - other >= APART_MS)
-        }
+        val invite = Invite.STAR
+        val asked = p.getLong(invite.askedKey, 0)
+        return invite.takeIf { shouldAsk(p.getBoolean(invite.doneKey, false), p.getInt("days", 0), asked, now, invite.daysBefore) }
     }
 
     internal fun shouldAsk(done: Boolean, days: Int, askedAt: Long, now: Long, daysBefore: Int = Invite.STAR.daysBefore): Boolean =
@@ -160,7 +155,7 @@ fun SupportDialog(onDismiss: () -> Unit) {
     )
 }
 
-/** A dismissible monthly invitation: [Support.Invite.STAR] or [Support.Invite.DISCORD]. */
+/** A dismissible monthly invitation to star Sonix on GitHub. */
 @Composable
 fun InviteCard(invite: Support.Invite, onDismiss: () -> Unit) {
     val context = LocalContext.current
@@ -169,26 +164,19 @@ fun InviteCard(invite: Support.Invite, onDismiss: () -> Unit) {
         runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri())) }
         onDismiss()
     }
-    val discord = invite == Support.Invite.DISCORD
     FloatingDialog(
         onDismissRequest = onDismiss,
-        icon = { if (discord) Icon(com.opentune.ui.settings.discordLogo, null) else Icon(ImageVector.vectorResource(AppIcons.Star), null) },
-        title = { Text(if (discord) "Come say hi on Discord" else "Made for music. Built together.") },
+        icon = { Icon(ImageVector.vectorResource(AppIcons.Star), null) },
+        title = { Text("Made for music. Built together.") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(
-                    if (discord) "Talk to other listeners, swap add-ons, report bugs and hear about new features first. It's where Sonix gets shaped."
-                    else "Sonix is free and open source. A star on GitHub helps more listeners find the app, and takes a second."
-                )
+                Text("Sonix is free and open source. A star on GitHub helps more listeners find the app, and takes a second.")
                 androidx.compose.material3.FilledTonalButton(
-                    onClick = { open(if (discord) Support.DISCORD else Support.REPO) },
+                    onClick = { open(Support.REPO) },
                     modifier = Modifier.fillMaxWidth(),
-                    colors = if (discord) androidx.compose.material3.ButtonDefaults.filledTonalButtonColors(
-                        containerColor = com.opentune.ui.settings.DISCORD_BLURPLE, contentColor = androidx.compose.ui.graphics.Color.White,
-                    ) else androidx.compose.material3.ButtonDefaults.filledTonalButtonColors(),
                 ) {
-                    Icon(if (discord) com.opentune.ui.settings.discordLogo else ImageVector.vectorResource(AppIcons.Star), null, Modifier.size(18.dp))
-                    Text(if (discord) "Join the Discord" else "Star on GitHub", Modifier.padding(start = 8.dp))
+                    Icon(ImageVector.vectorResource(AppIcons.Star), null, Modifier.size(18.dp))
+                    Text("Star on GitHub", Modifier.padding(start = 8.dp))
                 }
                 androidx.compose.material3.TextButton(onClick = { Support.answered(context, invite, never = true); onDismiss() }) {
                     Text("Don't show again")

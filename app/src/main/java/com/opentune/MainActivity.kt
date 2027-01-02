@@ -158,6 +158,11 @@ class MainActivity : ComponentActivity(), PipHost {
         // Opened afresh, not turned or restored: counts toward the tips that wait for a later launch.
         if (savedInstanceState == null) com.opentune.data.tips.Tips.opened()
         if (savedInstanceState == null) receive(intent)
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU &&
+            androidx.core.content.ContextCompat.checkSelfPermission(this, android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED
+        ) {
+            runCatching { requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 1001) }
+        }
         // An older Android or a phone short of memory: Lite mode, once, before the first frame.
         if (!AppSettings.ui.value.liteChecked) {
             val memory = getSystemService(android.app.ActivityManager::class.java)
@@ -277,8 +282,7 @@ class MainActivity : ComponentActivity(), PipHost {
         lifecycleScope.launchWhenStarted {
             com.opentune.data.addons.AddonRefresh.refresh()
         }
-        // Whether this version is still allowed to run (UpdateLock), at most once an hour.
-        lifecycleScope.launch { com.opentune.data.UpdateLock.refresh(this@MainActivity) }
+        // Upstream OpenTune UpdateLock disabled for Sonix V2.
         // Playlist changes that couldn't reach YouTube Music last time try again.
         if (com.opentune.data.library.PlaylistSync.pending.value.isNotEmpty()) com.opentune.data.library.PlaylistSync.flush()
     }

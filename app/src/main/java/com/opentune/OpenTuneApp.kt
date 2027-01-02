@@ -95,6 +95,13 @@ class OpenTuneApp : Application(), SingletonImageLoader.Factory {
         }
         // After history, library, downloads and account: they tell an existing user from a new one.
         com.opentune.data.Welcome.settle(this)
+        // Subscribe to Sonix FCM topic when Firebase is configured via google-services.json.
+        runCatching {
+            if (com.google.firebase.FirebaseApp.getApps(this).isNotEmpty()) {
+                com.google.firebase.messaging.FirebaseMessaging.getInstance()
+                    .subscribeToTopic(com.opentune.data.SonixNotices.FCM_TOPIC)
+            }
+        }
     }
 
     override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
