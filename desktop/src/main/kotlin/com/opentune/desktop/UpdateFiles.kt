@@ -15,7 +15,7 @@ import java.util.Base64
  * list's signature checks out with that key and the file's SHA-256 is the one the list gives.
  */
 internal object UpdateFiles {
-    private const val DOWNLOADS = "https://github.com/justshivv/Opentune/releases/download"
+    private const val DOWNLOADS = "https://github.com/s15547659-boop/Opentune/releases/download"
     /** Where the build puts keys/desktop-update-ed25519.pem, when the repository has it. */
     private const val KEY_RESOURCE = "/update/desktop-update-ed25519.pem"
 
@@ -41,24 +41,24 @@ internal object UpdateFiles {
     fun fileFor(tag: String, machine: Machine): Pair<String, Kind>? {
         val os = machine.os.lowercase()
         return when {
-            os.startsWith("windows") -> "NepTune-Classic-$tag-windows-x64-setup.exe" to Kind.WINDOWS_SETUP
+            os.startsWith("windows") -> "Sonix-$tag-windows-x64-setup.exe" to Kind.WINDOWS_SETUP
             os.startsWith("mac") -> {
                 val arch = if (machine.arch == "aarch64" || machine.arch == "arm64") "arm64" else "x64"
-                "NepTune-Classic-$tag-macos-$arch.dmg" to Kind.MAC_DMG
+                "Sonix-$tag-macos-$arch.dmg" to Kind.MAC_DMG
             }
             os.startsWith("linux") -> when {
                 // Releases carry Linux builds for x86_64 only.
                 machine.arch != "amd64" && machine.arch != "x86_64" -> null
-                machine.appImage != null -> "NepTune-Classic-$tag-linux-x86_64.AppImage" to Kind.APPIMAGE
-                machine.hasDpkg -> "NepTune-Classic-$tag-linux-amd64.deb" to Kind.DEB
-                else -> "NepTune-Classic-$tag-linux-x86_64.rpm" to Kind.RPM
+                machine.appImage != null -> "Sonix-$tag-linux-x86_64.AppImage" to Kind.APPIMAGE
+                machine.hasDpkg -> "Sonix-$tag-linux-amd64.deb" to Kind.DEB
+                else -> "Sonix-$tag-linux-x86_64.rpm" to Kind.RPM
             }
             else -> null
         }
     }
 
     /** The checksum list's name, and its signature's. */
-    fun sumsName(tag: String) = "NepTune-Classic-$tag-desktop-SHA256SUMS.txt"
+    fun sumsName(tag: String) = "Sonix-$tag-desktop-SHA256SUMS.txt"
     fun sigName(tag: String) = sumsName(tag) + ".sig"
 
     /** What an update for [machine] takes from a release's [assets]: the file, the list and its signature. */
@@ -77,12 +77,12 @@ internal object UpdateFiles {
      */
     fun expectedAssets(tag: String): List<Asset> {
         val names = listOf(
-            "NepTune-Classic-$tag-windows-x64-setup.exe",
-            "NepTune-Classic-$tag-macos-arm64.dmg",
-            "NepTune-Classic-$tag-macos-x64.dmg",
-            "NepTune-Classic-$tag-linux-x86_64.AppImage",
-            "NepTune-Classic-$tag-linux-amd64.deb",
-            "NepTune-Classic-$tag-linux-x86_64.rpm",
+            "Sonix-$tag-windows-x64-setup.exe",
+            "Sonix-$tag-macos-arm64.dmg",
+            "Sonix-$tag-macos-x64.dmg",
+            "Sonix-$tag-linux-x86_64.AppImage",
+            "Sonix-$tag-linux-amd64.deb",
+            "Sonix-$tag-linux-x86_64.rpm",
             sumsName(tag),
             sigName(tag),
         )
